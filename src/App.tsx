@@ -42,7 +42,7 @@ Please search for information about this company and provide a comprehensive sum
 Use your knowledge and provide a detailed analysis. Be concise but thorough.`
 
       const response = await ai.models.generateContent({
-        model: "gemini-2.0-flash-exp",
+        model: "gemini-2.0-flash",
         contents: prompt
       })
 

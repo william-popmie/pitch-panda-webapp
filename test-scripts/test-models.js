@@ -17,7 +17,7 @@ async function main() {
       console.log(`\nTrying model: ${modelName}...`);
       const response = await ai.models.generateContent({
         model: modelName,
-        contents: "Explain Ai as if I'm a 5 year old",
+        contents: "Give the link to an article published two days ago about AI",
       });
       console.log(`✓ SUCCESS with ${modelName}`);
       console.log(`Response: ${response.text}`);
