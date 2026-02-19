@@ -1,15 +1,16 @@
 import { useState } from 'react'
-import { aiClient } from './lib/aiClient'
+import { analyzeStartup } from './lib/analysis'
+import type { StartupAnalysis } from './lib/schemas'
 import './App.css'
 
 function App() {
   const [startupName, setStartupName] = useState('')
   const [startupUrl, setStartupUrl] = useState('')
   const [loading, setLoading] = useState(false)
-  const [summary, setSummary] = useState('')
+  const [analysis, setAnalysis] = useState<StartupAnalysis | null>(null)
   const [error, setError] = useState('')
 
-  const analyzeStartup = async () => {
+  const handleAnalyze = async () => {
     if (!startupName || !startupUrl) {
       setError('Please enter both startup name and URL')
       return
@@ -17,29 +18,11 @@ function App() {
 
     setLoading(true)
     setError('')
-    setSummary('')
+    setAnalysis(null)
 
     try {
-      const prompt = `You are a VC analyst. Research and analyze the startup "${startupName}" at ${startupUrl}.
-
-Please search for information about this company and provide a comprehensive summary including:
-1. What the company does
-2. Business model
-3. Target market
-4. Key products/services
-5. Recent news or developments
-6. Competitive landscape
-7. Funding status (if available)
-
-Use your knowledge and provide a detailed analysis. Be concise but thorough.`
-
-      const response = await aiClient.invoke(prompt)
-
-      const text = typeof response.content === 'string'
-        ? response.content
-        : 'No response generated'
-
-      setSummary(text)
+      const result = await analyzeStartup(startupName, startupUrl)
+      setAnalysis(result)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to analyze startup')
       console.error('Error analyzing startup:', err)
@@ -89,7 +72,7 @@ Use your knowledge and provide a detailed analysis. Be concise but thorough.`
       </div>
 
       <button
-        onClick={analyzeStartup}
+        onClick={handleAnalyze}
         disabled={loading}
         style={{
           padding: '0.75rem 2rem',
@@ -117,21 +100,76 @@ Use your knowledge and provide a detailed analysis. Be concise but thorough.`
         </div>
       )}
 
-      {summary && (
-        <div style={{
-          marginTop: '2rem',
-          padding: '1.5rem',
-          backgroundColor: '#f5f5f5',
-          borderRadius: '4px',
-          whiteSpace: 'pre-wrap',
-          lineHeight: '1.6'
-        }}>
-          <h2>Analysis Summary</h2>
-          <div>{summary}</div>
+      {analysis && (
+        <div style={{ marginTop: '2rem' }}>
+
+          <section style={sectionStyle}>
+            <h2>Problem / Solution</h2>
+            <h3 style={labelStyle}>Problem</h3>
+            <p style={textStyle}>{analysis.problem}</p>
+            <h3 style={labelStyle}>Solution</h3>
+            <p style={textStyle}>{analysis.solution}</p>
+          </section>
+
+          <section style={sectionStyle}>
+            <h2>Founding Team</h2>
+            {analysis.founders.length === 0 && (
+              <p style={textStyle}>No founder information found.</p>
+            )}
+            {analysis.founders.map((founder, i) => (
+              <div key={i} style={cardStyle}>
+                <strong>{founder.name}</strong>
+                {founder.title && <span style={{ color: '#666', marginLeft: '0.5rem' }}>— {founder.title}</span>}
+                <p style={{ margin: '0.25rem 0 0', fontSize: '0.9rem' }}>{founder.background}</p>
+              </div>
+            ))}
+          </section>
+
+          <section style={sectionStyle}>
+            <h2>Competitive Landscape</h2>
+            {analysis.competitors.length === 0 && (
+              <p style={textStyle}>No competitor information found.</p>
+            )}
+            {analysis.competitors.map((competitor, i) => (
+              <div key={i} style={cardStyle}>
+                <strong>{competitor.name}</strong>
+                <p style={{ margin: '0.25rem 0 0', fontSize: '0.9rem' }}>{competitor.description}</p>
+              </div>
+            ))}
+          </section>
+
         </div>
       )}
     </div>
   )
+}
+
+const sectionStyle: React.CSSProperties = {
+  marginBottom: '2rem',
+  padding: '1.5rem',
+  backgroundColor: '#f5f5f5',
+  borderRadius: '4px',
+}
+
+const labelStyle: React.CSSProperties = {
+  margin: '1rem 0 0.25rem',
+  fontSize: '0.95rem',
+  textTransform: 'uppercase',
+  letterSpacing: '0.05em',
+  color: '#555',
+}
+
+const textStyle: React.CSSProperties = {
+  margin: 0,
+  lineHeight: '1.6',
+}
+
+const cardStyle: React.CSSProperties = {
+  padding: '0.75rem 1rem',
+  marginBottom: '0.75rem',
+  backgroundColor: 'white',
+  borderRadius: '4px',
+  border: '1px solid #e0e0e0',
 }
 
 export default App
