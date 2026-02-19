@@ -1,8 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
-
-const ai = new GoogleGenAI({
-  apiKey: 'AIzaSyCAFN-tBzJCpJWfNUBzMLHgAc7fjTUYW34'
-});
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 
 const modelsToTry = [
   'gemini-2.5-flash',
@@ -12,15 +8,19 @@ const modelsToTry = [
 ];
 
 async function main() {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    console.error('Missing GEMINI_API_KEY environment variable');
+    process.exit(1);
+  }
+
   for (const modelName of modelsToTry) {
     try {
       console.log(`\nTrying model: ${modelName}...`);
-      const response = await ai.models.generateContent({
-        model: modelName,
-        contents: "Give the link to an article published two days ago about AI",
-      });
+      const model = new ChatGoogleGenerativeAI({ model: modelName, apiKey });
+      const response = await model.invoke("Give the link to an article published two days ago about AI");
       console.log(`✓ SUCCESS with ${modelName}`);
-      console.log(`Response: ${response.text}`);
+      console.log(`Response: ${response.content}`);
       break;
     } catch (error) {
       console.log(`✗ Failed: ${error.message.substring(0, 80)}`);

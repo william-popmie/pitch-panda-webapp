@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { GoogleGenAI } from '@google/genai'
+import { aiClient } from './lib/aiClient'
 import './App.css'
 
 function App() {
@@ -20,14 +20,6 @@ function App() {
     setSummary('')
 
     try {
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY
-
-      if (!apiKey) {
-        throw new Error('Gemini API key not found. Please add VITE_GEMINI_API_KEY to your .env file')
-      }
-
-      const ai = new GoogleGenAI({ apiKey })
-
       const prompt = `You are a VC analyst. Research and analyze the startup "${startupName}" at ${startupUrl}.
 
 Please search for information about this company and provide a comprehensive summary including:
@@ -41,12 +33,11 @@ Please search for information about this company and provide a comprehensive sum
 
 Use your knowledge and provide a detailed analysis. Be concise but thorough.`
 
-      const response = await ai.models.generateContent({
-        model: "gemini-2.0-flash",
-        contents: prompt
-      })
+      const response = await aiClient.invoke(prompt)
 
-      const text = response.text || 'No response generated'
+      const text = typeof response.content === 'string'
+        ? response.content
+        : 'No response generated'
 
       setSummary(text)
     } catch (err) {

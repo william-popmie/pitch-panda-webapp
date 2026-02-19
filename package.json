@@ -10,7 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@google/genai": "1.42.0",
+    "@langchain/core": "1.1.26",
+    "@langchain/google-genai": "2.1.19",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
